@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BRAZ – Legislação e Jurisprudência</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <style>
+    :root {
+      --lex-bg: #0d1117;
+      --lex-card: #161b22;
+      --lex-border: #30363d;
+      --lex-text: #e6edf3;
+      --lex-cyan: #00d4d4;
+      --lex-purple: #7c3aed;
+      --lex-green: #16a34a;
+      --lex-blue: #2563eb;
+    }
+    body { background: var(--lex-bg); color: var(--lex-text); min-height: 100vh; }
+    .navbar-lex { background: var(--lex-bg) !important; border-bottom: 1px solid var(--lex-border); }
+    .navbar-lex .navbar-brand { color: var(--lex-cyan) !important; font-weight: 700; font-size: 1.35rem; }
+    .navbar-lex .navbar-text { color: var(--lex-border); font-size: 0.875rem; }
+    .btn-group .btn { background: var(--lex-card); color: var(--lex-text); border-color: var(--lex-border); }
+    .btn-group .btn:hover { background: var(--lex-border); color: var(--lex-cyan); border-color: var(--lex-cyan); }
+    .btn-group .btn.active { background: var(--lex-cyan); color: var(--lex-bg); border-color: var(--lex-cyan); }
+    .stat-card { background: var(--lex-card); border: 1px solid var(--lex-border); border-radius: 8px; border-start: 4px solid var(--lex-cyan); }
+    .stat-card.stat-leg { border-start-color: var(--lex-green); }
+    .stat-card.stat-jur { border-start-color: var(--lex-purple); }
+    .stat-card.stat-federal { border-start-color: var(--lex-blue); }
+    .stat-card .stat-value { color: var(--lex-cyan); font-weight: 700; font-size: 1.25rem; }
+    .stat-card.stat-leg .stat-value { color: var(--lex-green); }
+    .stat-card.stat-jur .stat-value { color: var(--lex-purple); }
+    .stat-card.stat-federal .stat-value { color: var(--lex-blue); }
+    .form-control-lex, .form-select-lex { background: var(--lex-card); color: var(--lex-text); border-color: var(--lex-border); }
+    .form-control-lex:focus, .form-select-lex:focus { background: var(--lex-card); color: var(--lex-text); border-color: var(--lex-cyan); box-shadow: 0 0 0 0.2rem rgba(0,212,212,.25); }
+    .table-lex { --bs-table-bg: var(--lex-card); --bs-table-border-color: var(--lex-border); --bs-table-hover-bg: #1c2128; --bs-table-striped-bg: rgba(48,54,61,.3); color: var(--lex-text); }
+    .table-lex thead th { border-color: var(--lex-border); color: var(--lex-cyan); font-weight: 600; }
+    .table-lex td, .table-lex th { border-color: var(--lex-border); }
+    .table-lex a { color: var(--lex-cyan); text-decoration: none; }
+    .table-lex a:hover { text-decoration: underline; }
+    .pagination-lex .page-link { background: var(--lex-card); color: var(--lex-text); border-color: var(--lex-border); }
+    .pagination-lex .page-link:hover { background: var(--lex-border); color: var(--lex-cyan); border-color: var(--lex-cyan); }
+    .pagination-lex .page-item.disabled .page-link { background: var(--lex-card); color: var(--lex-border); }
+    .pagination-lex .page-item.active .page-link { background: var(--lex-cyan); color: var(--lex-bg); border-color: var(--lex-cyan); }
+    .badge-leg { background: rgba(22,163,74,.2); color: var(--lex-green); border: 1px solid var(--lex-green); }
+    .badge-jur { background: rgba(124,58,237,.2); color: var(--lex-purple); border: 1px solid var(--lex-purple); }
+    .badge-unk { background: rgba(48,54,61,.5); color: #8b949e; border: 1px solid var(--lex-border); }
+    .view.hidden { display: none !important; }
+    #detail { margin-top: 1.25rem; }
+    .detail-panel { background: var(--lex-card); border: 1px solid var(--lex-border); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+    .detail-panel h3 { color: var(--lex-cyan); margin: 0 0 0.5rem 0; font-size: 1.1rem; }
+    .detail-meta { font-size: 0.875rem; color: #8b949e; }
+    .urn-map { font-size: 0.85rem; color: #8b949e; }
+    .trace-section h4 { color: var(--lex-purple); font-size: 0.95rem; margin-top: 1rem; }
+    .trace-list { list-style: none; padding: 0; margin: 0; }
+    .trace-list li { padding: 0.35rem 0; border-bottom: 1px solid var(--lex-border); font-size: 0.875rem; }
+    .trace-list li:last-child { border-bottom: none; }
+    .ref-tag { background: var(--lex-border); padding: 0.15rem 0.4rem; border-radius: 4px; font-size: 0.8rem; margin-right: 0.25rem; color: #8b949e; }
+    .ementa { font-size: 0.875rem; line-height: 1.5; color: #c9d1d9; max-height: 6em; overflow-y: auto; }
+    .error { color: #f85149; }
+    .loading { color: #8b949e; }
+    .copy-btn { padding: 0.2rem 0.5rem; font-size: 0.75rem; background: var(--lex-border); color: var(--lex-text); border: none; border-radius: 4px; cursor: pointer; }
+    .copy-btn:hover { background: var(--lex-cyan); color: var(--lex-bg); }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark navbar-lex">
+    <div class="container-fluid">
+      <span class="navbar-brand mb-0"><i class="bi bi-journal-richtext me-2" aria-hidden="true"></i>BRAZ</span>
+      <span class="navbar-text me-auto ms-2 d-none d-md-inline">Legislação e jurisprudência – mapeamento URN e rastreio de citações</span>
+      <div class="btn-group" role="group">
+        <button type="button" class="btn btn-outline-secondary active tab" data-view="lista" id="tab-lista"><i class="bi bi-list-ul me-1"></i>Lista</button>
+        <button type="button" class="btn btn-outline-secondary tab" data-view="mapa" id="tab-mapa"><i class="bi bi-diagram-3 me-1"></i>Mapeamento URN</button>
+        <button type="button" class="btn btn-outline-secondary tab" data-view="stats" id="tab-stats"><i class="bi bi-bar-chart me-1"></i>Estatísticas</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-fluid py-4">
+    <section id="view-lista" class="view">
+      <div class="d-flex flex-wrap gap-2 align-items-center mb-3" id="stats">Carregando…</div>
+      <div class="d-flex flex-wrap gap-2 align-items-end mb-3">
+        <div>
+          <label class="form-label small text-secondary mb-1">Buscar (título/ementa)</label>
+          <input type="text" id="search" placeholder="Ex: CLT, art. 7º" class="form-control form-control-sm form-control-lex" style="width:200px">
+        </div>
+        <div>
+          <label class="form-label small text-secondary mb-1">Autoridade</label>
+          <select id="authority" class="form-select form-select-sm form-select-lex" style="width:auto">
+            <option value="">Todas</option>
+            <option value="Federal">Federal</option>
+            <option value="State">State</option>
+            <option value="Municipal">Municipal</option>
+            <option value="Estadual">Estadual</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label small text-secondary mb-1">Tipo (URN)</label>
+          <select id="kind" class="form-select form-select-sm form-select-lex" style="width:auto">
+            <option value="">Todos</option>
+            <option value="legislacao">Legislação</option>
+            <option value="jurisprudencia">Jurisprudência</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label small text-secondary mb-1">Por página</label>
+          <select id="limit" class="form-select form-select-sm form-select-lex" style="width:auto">
+            <option value="10">10</option>
+            <option value="20" selected>20</option>
+            <option value="50">50</option>
+          </select>
+        </div>
+      </div>
+      <nav class="d-flex align-items-center gap-2 mb-2">
+        <ul class="pagination pagination-sm pagination-lex mb-0">
+          <li class="page-item"><button type="button" class="page-link" id="prev">Anterior</button></li>
+          <li class="page-item"><button type="button" class="page-link" id="next">Próxima</button></li>
+        </ul>
+        <span class="text-secondary small" id="pagination"></span>
+      </nav>
+      <div class="table-responsive">
+        <table class="table table-dark table-hover table-striped table-lex">
+          <thead>
+            <tr>
+              <th style="width:4rem">ID</th>
+              <th style="width:8rem">Tipo</th>
+              <th style="width:7rem">Autoridade</th>
+              <th>Título</th>
+              <th>URN</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"><tr><td colspan="5" class="loading">Carregando…</td></tr></tbody>
+        </table>
+      </div>
+      <div id="detail"></div>
+    </section>
+
+    <section id="view-mapa" class="view hidden">
+      <div class="d-flex flex-wrap align-items-end gap-2 mb-3">
+        <div>
+          <label class="form-label small text-secondary mb-1">ID do documento</label>
+          <input type="number" id="mapa-id" placeholder="Ex: 2" min="1" class="form-control form-control-sm form-control-lex" style="width:120px">
+        </div>
+        <button type="button" id="mapa-btn" class="btn btn-sm text-dark" style="background:var(--lex-cyan)">Carregar rastreio</button>
+      </div>
+      <div id="mapa-result"></div>
+    </section>
+
+    <section id="view-stats" class="view hidden">
+      <div class="row g-3" id="stats-full">Carregando…</div>
+    </section>
+  </main>
+
+  <script>
+    const API = '';
+    let page = 1;
+    let totalPages = 1;
+    let limit = 20;
+
+    function escapeHtml(s) {
+      const d = document.createElement('div');
+      d.textContent = s == null ? '' : s;
+      return d.innerHTML;
+    }
+
+    function badgeClass(kind) {
+      if (kind === 'legislacao') return 'badge badge-leg';
+      if (kind === 'jurisprudencia') return 'badge badge-jur';
+      return 'badge badge-unk';
+    }
+
+    function kindLabel(kind, docType) {
+      if (kind === 'legislacao') return 'Legislação' + (docType ? ' · ' + docType : '');
+      if (kind === 'jurisprudencia') return 'Jurisprudência' + (docType ? ' · ' + docType : '');
+      return '—';
+    }
+
+    async function loadStats() {
+      const r = await fetch(API + '/regulations/stats');
+      if (!r.ok) throw new Error('Stats failed');
+      const d = await r.json();
+      const parts = [
+        '<div class="stat-card px-3 py-2"><span class="small text-secondary d-block">Total</span><span class="stat-value">' + (d.total || 0).toLocaleString('pt-BR') + '</span></div>'
+      ];
+      if (d.byAuthority) {
+        for (const [k, v] of Object.entries(d.byAuthority)) {
+          const cls = k === 'Federal' ? ' stat-federal' : '';
+          parts.push('<div class="stat-card px-3 py-2' + cls + '"><span class="small text-secondary d-block">' + escapeHtml(k) + '</span><span class="stat-value">' + Number(v).toLocaleString('pt-BR') + '</span></div>');
+        }
+      }
+      if (d.byKind) {
+        if (d.byKind.legislacao) parts.push('<div class="stat-card stat-leg px-3 py-2"><span class="small text-secondary d-block">Legislação</span><span class="stat-value">' + Number(d.byKind.legislacao).toLocaleString('pt-BR') + '</span></div>');
+        if (d.byKind.jurisprudencia) parts.push('<div class="stat-card stat-jur px-3 py-2"><span class="small text-secondary d-block">Jurisprudência</span><span class="stat-value">' + Number(d.byKind.jurisprudencia).toLocaleString('pt-BR') + '</span></div>');
+      }
+      document.getElementById('stats').innerHTML = parts.join('');
+    }
+
+    function setView(name) {
+      document.querySelectorAll('.view').forEach(function (el) { el.classList.add('hidden'); });
+      document.querySelectorAll('.tab').forEach(function (t) { t.classList.remove('active'); });
+      const viewEl = document.getElementById('view-' + name);
+      const tabEl = document.getElementById('tab-' + name);
+      if (viewEl) viewEl.classList.remove('hidden');
+      if (tabEl) tabEl.classList.add('active');
+      if (name === 'stats') loadStatsFull();
+    }
+
+    async function loadStatsFull() {
+      const el = document.getElementById('stats-full');
+      try {
+        const r = await fetch(API + '/regulations/stats');
+        if (!r.ok) return;
+        const d = await r.json();
+        const parts = [];
+        parts.push('<div class="col-6 col-md-4 col-lg-2"><div class="stat-card px-3 py-2 h-100"><span class="small text-secondary d-block">Total</span><span class="stat-value">' + (d.total || 0).toLocaleString('pt-BR') + '</span></div></div>');
+        if (d.byAuthority) {
+          for (const [k, v] of Object.entries(d.byAuthority)) {
+            const cls = k === 'Federal' ? ' stat-federal' : '';
+            parts.push('<div class="col-6 col-md-4 col-lg-2"><div class="stat-card px-3 py-2 h-100' + cls + '"><span class="small text-secondary d-block">' + escapeHtml(k) + '</span><span class="stat-value">' + Number(v).toLocaleString('pt-BR') + '</span></div></div>');
+          }
+        }
+        if (d.byKind) {
+          const kindLabels = { legislacao: 'Legislação', jurisprudencia: 'Jurisprudência', '(não mapeado)': 'Não mapeado' };
+          for (const [k, v] of Object.entries(d.byKind)) {
+            const label = kindLabels[k] || k;
+            const cls = k === 'legislacao' ? ' stat-leg' : k === 'jurisprudencia' ? ' stat-jur' : '';
+            parts.push('<div class="col-6 col-md-4 col-lg-2"><div class="stat-card px-3 py-2 h-100' + cls + '"><span class="small text-secondary d-block">' + escapeHtml(label) + '</span><span class="stat-value">' + Number(v).toLocaleString('pt-BR') + '</span></div></div>');
+          }
+        }
+        el.innerHTML = parts.join('');
+      } catch (e) {
+        el.innerHTML = '<p class="error">Erro ao carregar estatísticas.</p>';
+      }
+    }
+
+    async function loadPage() {
+      limit = parseInt(document.getElementById('limit').value, 10) || 20;
+      const authority = document.getElementById('authority').value;
+      const kind = document.getElementById('kind').value;
+      const q = document.getElementById('search').value.trim();
+      let url = API + '/regulations?page=' + page + '&limit=' + limit;
+      if (authority) url += '&authority=' + encodeURIComponent(authority);
+      if (kind) url += '&kind=' + encodeURIComponent(kind);
+      if (q) url += '&q=' + encodeURIComponent(q);
+      const r = await fetch(url);
+      if (!r.ok) throw new Error('List failed');
+      const d = await r.json();
+      page = d.pagination.page;
+      totalPages = d.pagination.totalPages;
+      const tbody = document.getElementById('tbody');
+      const rows = (d.data || []).map(function (row) {
+        const kind = row.urnKind || row.urnMap?.kind || '';
+        const docType = row.urnDocType || row.urnMap?.docType || '';
+        const label = kindLabel(kind, docType);
+        const badge = '<span class="' + badgeClass(kind) + '">' + escapeHtml(label) + '</span>';
+        const title = (row.title || '').slice(0, 65);
+        const titleFull = escapeHtml(row.title || '');
+        const urnSnippet = escapeHtml((row.urn || '').slice(0, 55)) + ((row.urn || '').length > 55 ? '…' : '');
+        return '<tr><td class="col-id"><a href="#" data-id="' + row.id + '">' + row.id + '</a></td><td class="col-kind">' + badge + '</td><td class="col-auth">' + escapeHtml(row.authority || '') + '</td><td class="col-title" title="' + titleFull + '">' + escapeHtml(title) + (title.length >= 65 ? '…' : '') + '</td><td><code style="font-size:0.8em">' + urnSnippet + '</code></td></tr>';
+      });
+      tbody.innerHTML = rows.length ? rows.join('') : '<tr><td colspan="5">Nenhum resultado.</td></tr>';
+      tbody.querySelectorAll('a[data-id]').forEach(function (a) {
+        a.addEventListener('click', function (e) { e.preventDefault(); showTrace(a.dataset.id); });
+      });
+      document.getElementById('pagination').textContent = 'Página ' + page + ' de ' + totalPages + ' (' + (d.pagination.total || 0).toLocaleString('pt-BR') + ' total)';
+      const prevLi = document.getElementById('prev').closest('.page-item');
+      const nextLi = document.getElementById('next').closest('.page-item');
+      if (prevLi) prevLi.classList.toggle('disabled', page <= 1);
+      if (nextLi) nextLi.classList.toggle('disabled', page >= totalPages);
+      document.getElementById('prev').disabled = page <= 1;
+      document.getElementById('next').disabled = page >= totalPages;
+    }
+
+    async function showTrace(id) {
+      const detailEl = document.getElementById('detail');
+      detailEl.innerHTML = '<p class="loading">Carregando rastreio…</p>';
+      try {
+        const r = await fetch(API + '/regulations/' + id + '/trace');
+        if (!r.ok) { detailEl.innerHTML = '<p class="error">Documento não encontrado.</p>'; return; }
+        const data = await r.json();
+        renderTracePanel(data, 'detail');
+      } catch (e) {
+        detailEl.innerHTML = '<p class="error">Erro ao carregar. ' + escapeHtml(e.message) + '</p>';
+      }
+    }
+
+    function renderTracePanel(data, targetId) {
+      const doc = data.document || {};
+      const urnMap = data.urnMap || {};
+      const referencias = data.referencias || [];
+      const cites = data.cites || [];
+      const citedBy = data.citedBy || [];
+      let html = '<div class="detail-panel">';
+      html += '<h3>Documento ' + escapeHtml(doc.id) + '</h3>';
+      html += '<div class="detail-meta"><span class="' + badgeClass(doc.urnKind || urnMap.kind) + '">' + escapeHtml(kindLabel(doc.urnKind || urnMap.kind, doc.urnDocType || urnMap.docType)) + '</span> ';
+      html += '<span>Autoridade: ' + escapeHtml(doc.authority || '') + '</span>';
+      const urn = (doc.urn || '');
+      html += '<span>URN: <code style="font-size:0.8em;word-break:break-all">' + escapeHtml(urn.slice(0, 120)) + (urn.length > 120 ? '…' : '') + '</code>';
+      html += ' <button type="button" class="copy-btn" data-copy="' + escapeHtml(urn) + '" title="Copiar URN">Copiar</button></span></div>';
+      if (doc.title) html += '<p><strong>' + escapeHtml(doc.title) + '</strong></p>';
+      if (urnMap.kind || urnMap.docType) html += '<div class="urn-map">URN mapeada: ' + escapeHtml(urnMap.kind || '') + (urnMap.docType ? ' · ' + urnMap.docType : '') + (urnMap.jurisdiction ? ' · ' + urnMap.jurisdiction : '') + '</div>';
+      if (doc.ementa) html += '<div class="ementa">' + escapeHtml(doc.ementa.slice(0, 600)) + (doc.ementa.length > 600 ? '…' : '') + '</div>';
+      if (referencias.length) {
+        html += '<div class="trace-section"><h4>Referências na ementa</h4><ul class="trace-list">';
+        referencias.forEach(function (ref) {
+          html += '<li><span class="ref-tag">' + escapeHtml(ref.type) + '</span> ' + escapeHtml(ref.ref) + (ref.relation ? ' <em>(' + escapeHtml(ref.relation) + ')</em>' : '') + '</li>';
+        });
+        html += '</ul></div>';
+      }
+      if (citedBy.length) {
+        html += '<div class="trace-section"><h4>Citado / alterado por (' + citedBy.length + ')</h4><ul class="trace-list">';
+        citedBy.forEach(function (item) {
+          const d = item.document || {};
+          const label = (d.title && d.title.slice(0, 60)) || ('ID ' + (item.document?.id || item.sourceId));
+          html += '<li><span class="ref-tag">' + escapeHtml(item.relation || 'cita') + '</span> <a href="#" data-id="' + (d.id || '') + '">' + escapeHtml(label) + (label.length >= 60 ? '…' : '') + '</a> (ID ' + (d.id || '') + ')</li>';
+        });
+        html += '</ul></div>';
+      }
+      if (cites.length) {
+        html += '<div class="trace-section"><h4>Este documento cita (' + cites.length + ')</h4><ul class="trace-list">';
+        cites.forEach(function (item) {
+          const d = item.document || {};
+          const label = (d.title && d.title.slice(0, 60)) || ('ID ' + (d.id || ''));
+          html += '<li><span class="ref-tag">' + escapeHtml(item.relation || 'cita') + '</span> <a href="#" data-id="' + (d.id || '') + '">' + escapeHtml(label) + (label.length >= 60 ? '…' : '') + '</a> (ID ' + (d.id || '') + ')</li>';
+        });
+        html += '</ul></div>';
+      }
+      if (!referencias.length && !citedBy.length && !cites.length) {
+        html += '<p class="urn-map">Nenhuma referência ou vínculo de trace. As referências vêm do campo <code>referencias</code> (job <code>map-urns</code>); os vínculos da coleção <code>traces</code> (job <code>map-urns-trace</code>).<br/>Com Docker Compose: <code>docker compose exec api npm run map-urns</code> e depois <code>docker compose exec api npm run map-urns-trace</code>.</p>';
+      }
+      html += '</div>';
+      const target = document.getElementById(targetId);
+      if (target) target.innerHTML = html;
+      document.querySelectorAll('#' + targetId + ' .copy-btn[data-copy]').forEach(function (btn) {
+        btn.onclick = function () {
+          const v = btn.getAttribute('data-copy');
+          if (v && navigator.clipboard) navigator.clipboard.writeText(v).then(function () { btn.textContent = 'Copiado!'; setTimeout(function () { btn.textContent = 'Copiar'; }, 1500); });
+        };
+      });
+      document.querySelectorAll('#' + targetId + ' a[data-id]').forEach(function (a) {
+        if (!a.dataset.id) return;
+        a.addEventListener('click', function (e) {
+          e.preventDefault();
+          if (targetId === 'mapa-result') {
+            document.getElementById('mapa-id').value = a.dataset.id;
+            loadMapaTrace(a.dataset.id);
+          } else {
+            showTrace(a.dataset.id);
+          }
+        });
+      });
+    }
+
+    async function loadMapaTrace(id) {
+      const el = document.getElementById('mapa-result');
+      if (!id) { el.innerHTML = '<p class="error">Informe um ID.</p>'; return; }
+      el.innerHTML = '<p class="loading">Carregando rastreio…</p>';
+      try {
+        const r = await fetch(API + '/regulations/' + id + '/trace');
+        if (!r.ok) { el.innerHTML = '<p class="error">Documento não encontrado.</p>'; return; }
+        const data = await r.json();
+        renderTracePanel(data, 'mapa-result');
+      } catch (e) {
+        el.innerHTML = '<p class="error">' + escapeHtml(e.message) + '</p>';
+      }
+    }
+
+    document.getElementById('tab-lista').onclick = function () { setView('lista'); };
+    document.getElementById('tab-mapa').onclick = function () { setView('mapa'); };
+    document.getElementById('tab-stats').onclick = function () { setView('stats'); };
+    document.getElementById('mapa-btn').onclick = function () { loadMapaTrace(document.getElementById('mapa-id').value); };
+    document.getElementById('mapa-id').onkeydown = function (e) { if (e.key === 'Enter') loadMapaTrace(document.getElementById('mapa-id').value); };
+
+    document.getElementById('prev').onclick = function () { if (page > 1) { page--; loadPage(); } };
+    document.getElementById('next').onclick = function () { if (page < totalPages) { page++; loadPage(); } };
+    document.getElementById('authority').onchange = function () { page = 1; loadPage(); };
+    document.getElementById('kind').onchange = function () { page = 1; loadPage(); };
+    document.getElementById('limit').onchange = function () { page = 1; loadPage(); };
+    let searchTimeout;
+    document.getElementById('search').oninput = function () {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(function () { page = 1; loadPage(); }, 300);
+    };
+
+    (async function () {
+      try {
+        await loadStats();
+        await loadPage();
+      } catch (e) {
+        document.getElementById('stats').innerHTML = '<div class="alert alert-danger py-2">Erro: ' + escapeHtml(e.message) + '</div>';
+        document.getElementById('tbody').innerHTML = '<tr><td colspan="5" class="error">Não foi possível carregar. A API está no ar?</td></tr>';
+      }
+    })();
+  </script>
+</body>
+</html>
